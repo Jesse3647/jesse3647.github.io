@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050D1B">
+  <title>JM — I make things I wish existed.</title>
+  <meta name="description" content="A software engineer with a love of spaceflight and a habit of building things.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="help" href="assets/credits.txt" title="Earth imagery credits">
+  <link rel="preload" href="assets/type/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/type/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+  <script defer src="orbit.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#experiments">Skip to experiments</a>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <path id="initial" d="M39.6 66H64.8L39.9 100H135L87 20H45L59.6 0H99L171 120H0Z"/>
+    <path id="diagonal" d="M75 0h24l72 120h-24Z"/>
+    <symbol id="down" viewBox="0 0 24 24">
+      <path d="M12 3v17m-7-7 7 7 7-7"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 24 24">
+      <path d="M5 19 19 5M6 5h13v13"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 32 32">
+      <path fill="currentColor" d="M16 0C17.6 13 19 14.4 32 16 19 17.6 17.6 19 16 32 14.4 19 13 17.6 0 16 13 14.4 14.4 13 16 0Z"/>
+    </symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path stroke="none" fill="currentColor" d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56l-.01-2.14c-3.2.7-3.87-1.36-3.87-1.36-.53-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.56-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.46.11-3.06 0 0 .97-.31 3.16 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.6.24 2.77.12 3.06.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.39-5.26 5.68.42.36.79 1.06.79 2.14l-.01 3.15c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .8Z"/>
+    </symbol>
+  </svg>
+  <nav aria-label="Main">
+    <a class="brand" href="#top" aria-label="JM home">
+      <svg class="logo" viewBox="0 0 263 120" fill="currentColor" aria-hidden="true">
+        <use href="#initial"/>
+        <use class="stripe middle" href="#diagonal" x="46"/>
+        <use class="stripe last" href="#diagonal" x="92"/>
+      </svg>
+    </a>
+    <a href="#about">About</a>
+    <a href="#experiments">Experiments</a>
+  </nav>
+  <header class="hero">
+    <canvas class="planet" aria-hidden="true"></canvas>
+    <noscript><img class="landscape" src="assets/orbit-00.webp" alt=""></noscript>
+    <div class="sky" aria-hidden="true">
+      <svg><use href="#star"/></svg><svg><use href="#star"/></svg>
+      <svg><use href="#star"/></svg><svg><use href="#star"/></svg>
+    </div>
+    <div class="intro">
+      <h1><span>I make things</span><br><em>I wish existed.</em></h1>
+      <script>
+        // Choose once, before the first paint. The markup doubles as the no-script option.
+        {
+          const first = document.querySelector("h1 span");
+          const second = document.querySelector("h1 em");
+          const headlines = [
+            [first.textContent, second.textContent],
+            ["I write software.", "Sometimes I visit it."],
+            ["Two decades in.", "Still curious."],
+            ["I’ve got an idea.", "There goes Saturday."],
+            ["Engineer by trade.", "Curious by default."],
+            ["I get curious.", "Then I get to work."],
+          ];
+          let pick = Math.floor(Math.random() * headlines.length);
+          try {
+            if (sessionStorage.getItem("jm.headline") === String(pick)) {
+              const step = 1 + Math.floor(Math.random() * (headlines.length - 1));
+              pick = (pick + step) % headlines.length;
+            }
+            sessionStorage.setItem("jm.headline", String(pick));
+          } catch { /* Random selection still works without browser storage. */ }
+          first.textContent = headlines[pick][0];
+          second.textContent = headlines[pick][1];
+          document.title = "JM — " + headlines[pick].join(" ");
+        }
+      </script>
+      <a class="explore" href="#about">Learn about me
+        <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+      </a>
+    </div>
+  </header>
+  <main>
+    <section id="about" aria-labelledby="about-heading">
+      <div>
+        <h2 class="eyebrow" id="about-heading">About me</h2>
+        <p>I’m a software engineer
+          <em class="traits">
+            <span class="current">with a big imagination.</span>
+            <span>who still loves launch day.</span>
+            <span>who’s always tinkering.</span>
+            <span>with more ideas than time.</span>
+            <span>who sees ideas through.</span>
+          </em>
+        </p>
+        <p>More than 20 years in, I still get a kick out of pointing at something and saying, “Hey, I worked on that.”</p>
+        <p>If you’ve visited an Orlando theme park or shopped at a popular major retailer, you’ve probably used something that runs on code I helped write.</p>
+        <p>These days I work from home as a lead engineer, building tools that help hundreds of teams move data around.</p>
+        <p>I dream up projects faster than I can build them. Lately, I’ve been experimenting with AI to see if I can catch up.</p>
+        <div class="links">
+          <a class="next" href="#experiments">View experiments
+            <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/in/jesse3647" rel="noreferrer">Connect on LinkedIn
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+          </a>
+        </div>
+      </div>
+      <svg class="orrery" viewBox="0 0 300 204" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="globe-shade" cx="75%" cy="16%" r="80%">
+            <stop stop-color="#234068"/>
+            <stop offset=".8" stop-color="#071428"/>
+            <stop offset="1" stop-color="#050d1b"/>
+          </radialGradient>
+        </defs>
+        <g stroke="#577497" transform="rotate(-24 150 102)">
+          <path d="M7 102a143 38 0 0 1 286 0" stroke-dasharray="2 5" opacity=".75"/>
+          <ellipse cx="150" cy="102" rx="114" ry="29"/>
+          <g class="far-side" stroke="none">
+            <circle id="blue-moon" cx="251.16" cy="75.14" r="3.5" fill="#a6c5ed"/>
+          </g>
+          <circle cx="150" cy="102" r="55" fill="url(#globe-shade)" stroke="#8aacca"/>
+          <g opacity=".74">
+            <ellipse cx="150" cy="102" rx="35" ry="55"/>
+            <ellipse cx="150" cy="102" rx="13" ry="55"/>
+            <path d="M95 102c0 17 110 17 110 0M99 81c0 15 102 15 102 0M113 61c0 11 74 11 74 0M100 125c0 13 100 13 100 0M115 144c0 8 70 8 70 0"/>
+          </g>
+          <path d="M7 102a143 38 0 0 0 286 0" stroke-dasharray="2 5" opacity=".55"/>
+          <path d="M36 102a114 29 0 0 0 228 0" stroke="#ffc27c" stroke-width="1.5"/>
+          <g class="near-side" stroke="none">
+            <circle id="amber-moon" cx="57.99" cy="119.12" r="4.5" fill="#ffbf72"/>
+          </g>
+        </g>
+        <g class="sparkles" color="#ffbf72">
+          <use href="#star" x="46" y="66" width="14" height="16"/>
+          <use href="#star" x="209" y="143" width="14" height="16"/>
+          <use href="#star" x="92" y="21" width="14" height="16" color="#8aacca"/>
+          <use href="#star" x="263" y="96" width="14" height="16" color="#8aacca"/>
+          <path stroke="#8196ae" stroke-linecap="round" stroke-width="2.5" d="M76 42h0M89 83h0M201 39h0M238 126h0M174 173h0M253 151h0M132 180h0M23 94h0M191 24h0M280 73h0"/>
+        </g>
+      </svg>
+    </section>
+    <section id="experiments" aria-labelledby="experiments-heading">
+      <h2 id="experiments-heading">Experiments</h2>
+      <p>Here are a few prototypes I’ve built in my spare time.</p>
+      <!-- Curated public projects only. Each demo is a local, silent capture. -->
+      <article id="pumpkin-face">
+        <div class="demo">
+          <video muted playsinline preload="none" controls poster="assets/media/pumpkin.webp" aria-label="Pumpkin Face demo — projector output" aria-describedby="pumpkin-description">
+            <source src="assets/media/pumpkin.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="copy">
+          <p class="eyebrow">01 <span></span> Desktop app</p>
+          <h3>Pumpkin Face</h3>
+          <p id="pumpkin-description">A desktop app that projects a glowing, animated face onto a real pumpkin. The demo shows the projector output as the face blinks, laughs, and winks.</p>
+          <div class="links">
+            <a class="watch" href="assets/media/pumpkin.mp4">Watch demo</a>
+            <a href="https://github.com/Jesse3647/pumpkin-face" aria-label="Pumpkin Face on GitHub"><svg class="icon" aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+          </div>
+        </div>
+      </article>
+      <article id="honeycomb-display">
+        <div class="demo">
+          <video muted playsinline preload="none" controls poster="assets/media/honeycomb.webp" aria-label="Honeycomb Display demo — a single pod grows into a shelf, then individual pods are removed" aria-describedby="honeycomb-description">
+            <source src="assets/media/honeycomb.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="copy">
+          <p class="eyebrow">02 <span></span> 3D printing</p>
+          <h3>Honeycomb Display</h3>
+          <p id="honeycomb-description">Arrange interlocking hexagonal pods to fit your shelf. The generator turns your layout into files you can 3D print.</p>
+          <div class="links">
+            <a href="https://jesse3647.github.io/hexagon-display/" aria-label="Try Honeycomb Display">Try it <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+            <a href="https://github.com/Jesse3647/hexagon-display" aria-label="Honeycomb Display on GitHub"><svg class="icon" aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+          </div>
+        </div>
+      </article>
+      <article id="sip-ahoy">
+        <div class="demo">
+          <video muted playsinline preload="none" controls poster="assets/media/sipahoy.webp" aria-label="SipAhoy demo — a sailor octopus and penguin bounce a beach ball on deck" aria-describedby="sip-description">
+            <source src="assets/media/sipahoy.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="copy">
+          <p class="eyebrow">03 <span></span> Web app</p>
+          <h3>SipAhoy</h3>
+          <p id="sip-description">Would a cruise drink package have paid off? SipAhoy keeps a running tab of what you drank and compares it with the package price.</p>
+          <div class="links">
+            <a href="https://jesse3647.github.io/sip-ahoy/" aria-label="Try SipAhoy">Try it <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+            <a href="https://github.com/Jesse3647/sip-ahoy" aria-label="SipAhoy on GitHub"><svg class="icon" aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+  <footer>
+    <svg viewBox="0 0 263 120" role="img" aria-label="JM" fill="currentColor">
+      <use href="#initial"/><use href="#diagonal" x="46"/><use href="#diagonal" x="92"/>
+    </svg>
+    <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+Earth textures
+
+Night lights — NASA Earth Observatory image by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA GSFC. Black Marble 2016.
+https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+
+Clouds — NASA Goddard Space Flight Center image by Reto Stöckli, enhancements by Robert Simmon. Blue Marble, Clouds.
+https://visibleearth.nasa.gov/images/57747/blue-marble-clouds
+
+Both maps have been resampled and compressed for the web. The scene combines them with a procedurally generated starfield (stars.webp) and 12 original volumetric cloud renderings (banks.webp). The atmosphere, solar flare, cloud motion and rotation speed are artistic interpretations.
+
+The 12 still views are opening frames of the same WebGL animation at 6° intervals of cloud drift. Each includes the globe, clouds, atmospheric glow and sun. The starfield is separate.
+
+Font licenses are included under assets/type.

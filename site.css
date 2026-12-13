@@ -1,0 +1,402 @@
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("assets/type/dm-sans.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Newsreader";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("assets/type/newsreader.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Newsreader";
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+  src: url("assets/type/newsreader-italic.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+  --night: #050d1b;
+  --paper: #f6f4ee;
+  --amber: #ffbf72;
+  --soft: #b2bfd2;
+  --rule: #243044;
+  --page: min(86%, 1110px);
+  --nav-pad: 26px;
+  --nav-height: calc(44px + 2 * var(--nav-pad));
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-snap-type: y proximity }
+.hero, main > section {
+  min-height: 100vh;
+  min-height: 100dvh;
+  scroll-snap-align: start;
+}
+footer { scroll-snap-align: end }
+body {
+  background: var(--night);
+  color: var(--paper);
+  margin: 0;
+  font: 400 1rem/1.6 "DM Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,p { margin: 0 }
+h1,h2,h3 { text-wrap: balance }
+button, a { color: inherit; font: inherit; -webkit-tap-highlight-color: transparent }
+a { text-decoration: none }
+button { cursor: pointer }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 6px }
+::selection { background: var(--amber); color: #000 }
+svg { display: block }
+.symbols { position: absolute; width: 0; height: 0 }
+.icon {
+  height: 1.17em;
+  width: 1.17em;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.85;
+  fill: none;
+}
+.skip {
+  position: fixed;
+  inset: 12px auto auto 12px;
+  z-index: 5;
+  transform: translateY(-200%);
+  padding: 10px 16px;
+  background: var(--night);
+}
+.skip:focus { transform: none }
+
+/* The horizon stays below the text, even when the headline wraps. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  padding-top: calc(44px + var(--nav-pad));
+  --focus: 18.4%;
+  background: #010716 url("assets/stars.webp") var(--focus) bottom / cover;
+  padding-bottom: 31vh;
+  padding-bottom: 31dvh;
+}
+.hero::after, .sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+.hero::after {
+  content: "";
+  background: linear-gradient(transparent 77%, rgba(5,13,27,.28) 85%, var(--night) 100%);
+}
+.sky svg {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  color: #ffe0b6;
+  filter: drop-shadow(0 0 6px #ffb84f88);
+}
+.sky svg:nth-child(1) { left: 17%; top: 34% }
+.sky svg:nth-child(2) { left: 73%; top: 18%; width: 9px }
+.sky svg:nth-child(3) { left: 85%; top: 51% }
+.sky svg:nth-child(4) { left: 28%; top: 57%; width: 8px; color: #cff2ff }
+nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 3vw, 50px);
+  padding-block: var(--nav-pad);
+  padding-inline: max(6%, (100% - 1320px) / 2);
+  font-weight: 500;
+  font-size: 1rem;
+}
+nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: rgb(5 13 27 / 91%);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 1px rgb(175 202 245 / 13%);
+  transition: opacity .18s;
+}
+nav.at-top::before { opacity: 0 }
+nav a, footer a, .links a, .watch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .54em;
+  transition: color .2s;
+}
+nav a:hover, footer a:hover { color: var(--amber) }
+.brand { margin-right: auto; position: relative }
+.logo { width: 76px }
+/* The fallback is frame zero of the same camera, including the entire horizon. */
+.planet, .landscape {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 50%;
+  pointer-events: none;
+}
+.landscape { object-fit: cover; object-position: var(--focus) bottom }
+.planet:not(.ready), .planet.ready + .landscape { visibility: hidden }
+.sky i {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 5px currentColor;
+}
+.intro { text-align: center; align-self: center; padding: 14px 15px }
+h1 {
+  font: 440 clamp(2.3rem, min(7.1vw, 12.6dvh), 8rem)/1.095 "Newsreader", Georgia, serif;
+  letter-spacing: -.023em;
+}
+h1 em { color: var(--amber); font-weight: 400; letter-spacing: -.02em }
+.explore {
+  display: inline-flex;
+  gap: 18px;
+  align-items: center;
+  min-height: 50px;
+  padding: .78em 1.54em;
+  border-radius: 40px;
+  background: var(--amber);
+  color: #111827;
+  font-weight: 650;
+  font-size: .95rem;
+  margin-top: clamp(20px, 3.5vh, 42px);
+  transition: background .2s;
+}
+.explore:hover { background: #ffcf94 }
+.explore .icon { transition: transform .25s }
+.explore:hover .icon { transform: translateY(3px) }
+
+main, footer { width: var(--page); margin-inline: auto }
+#about {
+  --gap: clamp(26px, 5vh, 70px);
+  padding-block: calc(var(--nav-height) + var(--gap)) var(--gap);
+  display: flex;
+  gap: 60px;
+  align-items: center;
+  justify-content: space-between;
+}
+#about > div { width: 100%; min-width: 0; container-type: inline-size }
+.eyebrow {
+  color: var(--amber);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-transform: uppercase;
+  letter-spacing: .17em;
+  font-size: .78rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+#about h2::before, .eyebrow span { content: ""; width: 34px; height: 1px; background: currentColor }
+#about h2 + p {
+  font: 470 clamp(1.6rem, 9.9cqi, 3.9rem)/1.12 "Newsreader", Georgia, serif;
+  letter-spacing: -.025em;
+  margin: 26px 0 28px;
+  text-wrap: balance;
+}
+.traits {
+  display: grid;
+  color: var(--amber);
+  font-weight: 400;
+  font-size: .9em;
+}
+/* The longest ending reserves its space, even as the others change. */
+.traits span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(.14em);
+  transition: opacity .24s, transform 0s .24s, visibility .24s;
+}
+.traits .current {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity .32s .17s, transform .38s .17s, visibility 0s .17s;
+}
+#about p + p { max-width: 53ch; text-wrap: balance }
+#about .links {
+  flex-wrap: wrap;
+  gap: 0 clamp(16px, 5cqi, 32px);
+  font-size: clamp(.9rem, 4.25cqi, 1rem);
+  margin-top: clamp(22px, 4vh, 48px);
+}
+#about .links a { gap: .4em }
+#about .links .icon { width: 1.05em; height: 1.05em }
+#about p + p, #experiments > p, .copy h3 + p { color: var(--soft); margin-top: 16px; font-size: 1.08rem; line-height: 1.65 }
+#about .orrery {
+  width: min(39%, 440px);
+  flex: none;
+  height: auto;
+  background: radial-gradient(ellipse closest-side, #0c203c 0%, transparent 100%);
+}
+#experiments, footer { border-top: 1px solid var(--rule) }
+#experiments { padding: calc(var(--nav-height) + clamp(36px, 6vh, 72px)) 0 110px }
+article, main :is(a, button, video) { scroll-margin-top: calc(var(--nav-height) + 16px) }
+#experiments h2, h3 {
+  font: 470 clamp(3.25rem,5vw,4.6rem)/1.1 "Newsreader", Georgia, serif;
+  letter-spacing: -.027em;
+}
+#experiments > p { margin: 10px 0 44px; text-wrap: balance }
+article {
+  display: grid;
+  grid-template-columns: 1.27fr 1fr;
+  gap: clamp(44px,6vw,94px);
+  align-items: center;
+}
+article + article { margin-top: 104px }
+article:nth-of-type(even) { grid-template-columns: 1fr 1.27fr }
+article:nth-of-type(even) .copy { grid-area: 1 / 1 }
+h3 { font-size: clamp(2.3rem,3.55vw,3.3rem); margin-top: 18px; line-height: 1.04 }
+.links { display: flex; gap: 27px; margin-top: 17px; font-weight: 600 }
+.links a:first-child, .watch { color: var(--amber) }
+.links a:hover, .watch:hover { text-decoration: underline; text-underline-offset: .32em }
+.links .icon { width: 19px; height: 19px }
+.watch { background: none; padding: 0; border: none; font-weight: 600 }
+.watch::before { content: ""; border: 7px solid transparent; border-left: 11px solid; border-right: 0 }
+.watch[data-state="playing"]::before { width: 4px; height: 14px; border: solid; border-width: 0 4px }
+.demo { position: relative }
+.play {
+  background: linear-gradient(to top, #01081566, transparent 28%);
+  color: #fff;
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+  border: 0;
+  display: flex;
+  align-items: end;
+  padding: clamp(12px,1.5vw,22px);
+}
+.play[hidden] { display: none }
+.play span {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 16px;
+  border-radius: 22px;
+  font-size: .9rem;
+  font-weight: 600;
+  background: #050d1be8;
+  border: 1px solid #ffffff52;
+  transition: border-color .2s;
+}
+.play:hover span { border-color: var(--amber) }
+.play span::before {
+  content: "";
+  border-block: 6px solid transparent;
+  border-left: 10px solid var(--amber);
+}
+video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000;
+  border-radius: 15px;
+  outline: 1px solid #ffffff1c;
+  outline-offset: -1px;
+}
+video:focus-visible { outline: 3px solid var(--amber); outline-offset: 4px }
+footer { padding: 32px 0; display: flex; align-items: center; justify-content: space-between; color: var(--soft) }
+footer > svg { width: 56px }
+footer .icon { transform: rotate(180deg) }
+
+@media (min-aspect-ratio: 5/2) {
+  .landscape { object-fit: fill }
+}
+@media (max-width: 900px) {
+  #about { gap: 28px }
+  .hero { --focus: 17% }
+  .copy h3 + p, #about p + p, #experiments > p { font-size: 1rem }
+  article, article:nth-of-type(even) { gap: 32px; grid-template-columns: 1.1fr 1fr }
+  article:nth-of-type(even) { grid-template-columns: 1fr 1.1fr }
+}
+@media (min-width: 741px) and (max-height: 760px) {
+  #about { --gap: 22px; gap: 32px }
+  #about h2 + p { font-size: min(9.9cqi, 8dvh); margin-block: 17px }
+  #about p + p { font-size: 1rem; line-height: 1.5; margin-top: 12px }
+  #about .orrery { width: 35% }
+  #about .links { margin-top: 14px }
+}
+@media (max-width: 740px) {
+  :root { --page: min(88%,540px); --nav-pad: 17px }
+  nav { font-size: .91rem; gap: 22px }
+  .logo { width: 60px }
+  .hero { --focus: 16%; padding-bottom: 27vh; padding-bottom: 27dvh }
+  h1 { font-size: clamp(2.1rem,10.6vw,4.45rem); line-height: 1.12 }
+  .explore { font-size: .875rem; min-height: 46px; gap: 12px; margin-top: 23px }
+  .sky svg:nth-child(1) { top: 22%; left: 9%; width: 8px }
+  .sky svg:nth-child(2) { top: 20%; left: 80% }
+  .sky svg:nth-child(3) { left: 92%; top: 48%; width: 9px }
+  .sky svg:nth-child(4) { left: 11% }
+  #about { --gap: 18px; flex-direction: column; justify-content: center; gap: 2.2dvh }
+  #about .orrery { width: min(62%, 26dvh, 260px); order: -1 }
+  #about h2 + p { margin-block: 16px }
+  #about .links { margin-top: 12px }
+  #about p + p { line-height: 1.5; margin-top: 12px }
+  #experiments { padding: calc(var(--nav-height) + 32px) 0 64px }
+  #experiments h2 { font-size: 2.8rem }
+  #experiments > p { margin: 6px 0 28px }
+  article, article:nth-of-type(even) { display: block }
+  article + article { margin-top: 58px }
+  .copy { margin-top: 27px }
+  .eyebrow { font-size: .71rem; gap: 10px }
+  h3 { margin-top: 11px; font-size: 2.25rem }
+  .copy h3 + p { margin-top: 12px }
+  .links { margin-top: 11px }
+  footer { padding: 20px 0 }
+}
+@media (min-width: 741px) and (max-width: 1100px) and (orientation: portrait) {
+  #about { --gap: 24px; flex-direction: column; justify-content: center; gap: 3vh }
+  #about .orrery { order: -1; width: min(62%, 31dvh) }
+  #about > div { max-width: 580px }
+  #about p + p { font-size: 1.1rem; line-height: 1.55 }
+  h1 { font-size: 8.7vw }
+}
+@media (max-width: 740px) and (max-height: 760px) {
+  #about .orrery { width: min(50%, 20dvh) }
+  #about h2 + p { margin-block: 12px }
+  #about { --gap: 12px; gap: 12px }
+  #about p + p { font-size: .95rem; line-height: 1.45; margin-top: 9px }
+  #about .links { margin-top: 6px }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  :root { --nav-pad: 10px }
+  .intro { padding-block: 6px }
+  h1 { font-size: clamp(1.9rem, min(7vw, 11.5dvh), 3.5rem) }
+  .explore { min-height: 42px; margin-top: 10px; padding-block: .45em }
+  #about { flex-direction: row; --gap: 14px; gap: 20px }
+  #about h2 + p { font-size: min(9.9cqi, 9dvh); margin: 12px 0 14px }
+  #about p + p { margin-top: 8px; font-size: .96rem; line-height: 1.45 }
+  #about .orrery { width: 30%; order: 0 }
+  #about .links { margin-top: 9px }
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  #about { --gap: 8px; gap: 12px }
+  #about .orrery { width: 26% }
+  #about h2 + p { margin-block: 8px }
+  #about p + p { font-size: .9rem; line-height: 1.35; margin-top: 5px }
+  #about .links { margin-top: 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; scroll-snap-type: none }
+
+  *, nav::before { transition: none !important }
+}
