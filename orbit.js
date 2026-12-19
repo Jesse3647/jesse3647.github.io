@@ -135,12 +135,34 @@
 
     // The lower half of the 1983 × 793 sky holds the complete Earth and flare.
     // Share its projection between the surface, atmosphere, and cloud passes.
-    const skyWidth = 1983, sceneHeight = 793 / 2;
+    const skyWidth = 1983, sceneHeight = 793 / 2, radius = 3740;
     const scene = `
-      const float radius = 3740.;
+      const float radius = ${radius.toFixed(1)};
       const float centerX = 995.;
       const float bottom = radius - 247.;
       const float height = ${sceneHeight};
+      const float camera = 2.;
+      const float cloudRadius = 1.002;
+      uniform vec2 sunPosition;
+
+      vec3 viewRay(vec2 p) {
+        return normalize(vec3(p, -radius*sqrt(camera*camera-1.)));
+      }
+
+      vec3 surfaceNormal(vec3 ray, float r) {
+        float b = -ray.z * camera;
+        float t = b - sqrt(max(0., b*b - camera*camera + r*r));
+        return (vec3(0.,0.,camera) + t * ray) / r;
+      }
+
+      float dawnLight(vec3 normal, vec2 p) {
+        // The camera ray toward the rising sun grazes Earth's limb. Allow
+        // scattered twilight below that terminator, concentrated near the sun.
+        vec3 sunDirection = vec3(sunPosition / (radius*camera), -sqrt(1.-1./(camera*camera)));
+        float elevation = dot(normal, sunDirection);
+        float separation = (p.x - sunPosition.x) * .0026;
+        return smoothstep(-.195, -.035, elevation) * exp(-separation*separation);
+      }
     `;
     const revolutionSeconds = 5200;
     const cloudDrift = 1.16;
@@ -169,11 +191,7 @@
 
       const float PI = 3.14159265;
       ${scene}
-      const float camera = 2.;
-      vec2 surface(vec3 ray, float r) {
-        float b = -ray.z * camera;
-        float t = b - sqrt(max(0., b*b - camera*camera + r*r));
-        vec3 n = (vec3(0.,0.,camera) + t * ray) / r;
+      vec2 surfaceUV(vec3 n) {
         // Tilt the spin axis away from the camera.
         n.yz = mat2(.984808,.173648,-.173648,.984808) * n.yz;
         return vec2(atan(n.x,n.z), -2. * asin(n.y)) / (2.*PI) + .5;
@@ -188,24 +206,11 @@
         return smoothstep(.135, .66, mass*.48 + detail*.31 + wisps*.18 + mist*.12);
       }
 
-      // Scatter tiny amber lights across the rotating night side. Keep each
-      // light inside its cell, with a wider halo on the brightest cities.
-      float cityLights(vec2 p, float chance, float size) {
-        vec3 seed = fract(floor(p).xyx * vec3(.1031,.1030,.0973));
-        seed += dot(seed,seed.yzx + 33.33);
-        vec3 h = fract((seed.xxy + seed.yzz) * seed.zyx);
-        vec2 q = (fract(p)-.5 + (h.xy-.5)*.56) * vec2(1.,.49);
-        float r2 = dot(q,q) / (size*size);
-        return smoothstep(1.-chance,1.,h.z) * (exp(-r2*1.4) + .21*exp(-r2*.23));
-      }
-
       // Atmospheric scattering and the sun use the same limb as the surface.
       vec3 sunrise(vec2 p, float depth) {
         float t = seconds;
-        float sunX = -630. + 3.5*sin(.31*t) + .75*sin(.88*t);
-        vec2 sun = vec2(sunX, sqrt(radius*radius - sunX*sunX));
-        vec2 normal = sun/radius;
-        vec2 q = vec2(dot(p-sun,vec2(normal.y,-normal.x)), -depth);
+        vec2 normal = sunPosition/radius;
+        vec2 q = vec2(dot(p-sunPosition,vec2(normal.y,-normal.x)), -depth);
         q.y -= 2.5 + 1.12*sin(.94*t) + .45*sin(2.14*t);
         float r = length(q);
         if (r > 235. || depth > 56.) return vec3(0.);
@@ -230,10 +235,10 @@
         float d = abs(depth);
         float warmth = exp(-distanceToSun*distanceToSun*.000033);
         float rim = exp(-d*d*.166);
-        vec3 blue = vec3(.003,.8,1.) * exp(-d*.103)
-                  + vec3(0.,.092,.37) * exp(-d*.047);
+        vec3 blue = vec3(.015,.25,.43) * exp(-d*.17)
+                  + vec3(0.,.04,.13) * exp(-d*.068);
         vec3 amber = vec3(1.,.68,.22) * exp(-d*.090);
-        return mix(blue,amber,warmth) + rim*mix(vec3(.69,.31,.19),vec3(.61,.51,.49),warmth);
+        return mix(blue,amber,warmth) + rim*mix(vec3(.11,.13,.16),vec3(.61,.51,.49),warmth);
       }
 
       void main() {
@@ -241,44 +246,38 @@
         float depth = radius - length(p);
         if (depth < -145.) { fragment = vec4(0.); return; }
         float falloff = 1. - .32*smoothstep(630.,1120.,abs(p.x));
-        vec3 air = atmosphere(depth, abs(p.x+630.)) * falloff + sunrise(p,depth);
+        vec3 air = atmosphere(depth, abs(p.x-sunPosition.x)) * falloff + sunrise(p,depth);
         if (depth < 0.) {
           // Premultiplied light over the starfield, fading into empty space.
           float opacity = max(air.r, max(air.g,air.b));
           fragment = vec4(air, opacity);
           return;
         }
-        vec3 ray = normalize(vec3(p, -radius*sqrt(camera*camera-1.)));
-        vec2 land = surface(ray, 1.);
-        vec2 weather = surface(ray, 1.002);
+        vec3 ray = viewRay(p);
+        vec3 cloudNormal = surfaceNormal(ray, cloudRadius);
+        vec2 land = surfaceUV(surfaceNormal(ray, 1.));
+        vec2 weather = surfaceUV(cloudNormal);
         float spin = seconds / ${revolutionSeconds.toFixed(2)};
         land.x += .041 - spin;
         weather.x += -.226 - cloudOffset - spin * 1.1;
         weather.x += .0015 * sin(weather.y * 100. + seconds * .014);
 
         float map = texture(night, land).r;
-        float lights = smoothstep(.12, .90, map);
-        // Wrap evenly at the longitude seam.
-        vec2 grid = fract(land) * vec2(2112.,1056.);
-        float towns = cityLights(grid, .072 + .32*map, .093);
-        float cities = cityLights(grid*.25, .097 + map*.32, .052);
+        float lights = smoothstep(.13, .57, map);
         float bloom = textureLod(night, land, 2.3).r;
         float coast = smoothstep(.027,.12,map);
-        float sun = exp(-abs(p.x+630.)*.0028);
-        float haze = exp(-depth*.022);
-
-        vec3 base = mix(vec3(.006,.056,.145), vec3(.038,.14,.30), coast);
-        base += vec3(1.,.42,.047) * (lights * .46 + max(0.,bloom-.1)*.26);
-        base += vec3(1., .467,.078) * (towns * 1.9 + cities * 3.67);
-        base = mix(vec3(.018,.079,.18), base, smoothstep(9.,52.,depth));
         float density = vapor(weather);
-        float edge = density - vapor(weather - vec2(.00020,.00047));
-        float backlight = density - vapor(weather - vec2(.0015,.0024));
-        float lit = clamp(.26 + edge*1.17 + backlight*.40 + density*.24, 0., 1.);
-        vec3 shade = mix(vec3(.018,.070,.15),vec3(.24,.48,.82), lit);
-        shade = mix(shade, vec3(1.,.68,.32), smoothstep(.52,.89,lit) * min(1.,.53 + sun + haze));
-        vec3 color = mix(base,shade,density*.31);
-        color += haze * mix(vec3(.04,.214,.43), vec3(.79,.40,.1), sun);
+        float dawn = dawnLight(cloudNormal, p);
+        vec3 color = mix(vec3(.010,.022,.045), vec3(.025,.042,.070), coast);
+        // In shadow, the projected clouds only obscure the mapped city lights.
+        color += vec3(1.,.63,.29) * (lights + max(0.,bloom-.12)*.33) * (1.-.76*density);
+        if (dawn > 0.) {
+          float edge = density - vapor(weather - vec2(.00020,.00047));
+          float lit = clamp(.34 + 1.55*edge + .55*density, 0., 1.);
+          vec3 shade = mix(vec3(.16,.083,.045), vec3(1.,.63,.29), lit);
+          color = mix(color, shade, density*dawn*.68);
+        }
+        color += exp(-depth*.035) * (vec3(.007,.015,.03) + vec3(.37,.18,.049)*dawn);
         fragment = vec4(color*smoothstep(0.,13.,depth) + air, 1.);
       }`);
     function link(program) {
@@ -295,7 +294,7 @@
       uniform float turn;
       uniform vec2 crop;
       out vec2 tile, local;
-      out vec4 lighting;
+      out vec3 lighting;
       ${scene}
 
       void main() {
@@ -315,35 +314,33 @@
         float depth = radius - length(center);
         float width = bank.z * scale / 4200. * (.56 + .51 * smoothstep(25.,120.,depth));
         vec2 pos = center + width * (right*(local.x-.5) + up*((.80-local.y)*.43 + (local.x-.5)*.12));
-        lighting = vec4(exp(-abs(pos.x+630.)*.0015), depth, bank.w < 0. ? .064 : 1., radius-length(pos));
+        float dawn = dawnLight(surfaceNormal(viewRay(pos), cloudRadius), pos);
+        lighting = vec3(dawn, bank.w < 0. ? .064 : 1., radius-length(pos));
         gl_Position = vec4(2.*(pos.x+centerX-crop.x)/crop.y-1.,
           2.*(pos.y-bottom)/height-1.,0.,1.);
       }`);
     shader(banks, gl.FRAGMENT_SHADER, `
       precision highp float;
       in vec2 tile, local;
-      in vec4 lighting;
+      in vec3 lighting;
       uniform sampler2D volumes;
       out vec4 fragment;
 
       void main() {
         vec4 v = texture(volumes, (tile + local) / vec2(4.,3.));
-        float haze = exp(-lighting.y*.015);
-        float sun = lighting.x;
+        float dawn = lighting.x;
         float rim = clamp(v.g*1.27 + v.b*.38,0.,1.);
-        float light = lighting.z;
-        vec3 color = mix(vec3(.009,.060,.15), vec3(.23,.44,.70), v.r * (.53+.47*light));
-        color += vec3(.20,.17,.11) * v.b * light;
-        color = mix(color, vec3(1.24,.81,.38), rim * min(1.,.55+sun) * light);
-        vec3 air = mix(vec3(.16,.40,.83),vec3(1.19,.66,.25),sun*sun);
-        color = mix(color, air, haze*.58);
-        color += vec3(.25,.11,.031)*sun*sun*(v.r + haze);
+        float light = lighting.y;
+        vec3 shade = vec3(.25,.15,.081)*v.r + vec3(.20,.14,.083)*v.b*light;
+        shade = mix(shade, vec3(1.19,.76,.35), rim*light);
+        vec3 shadowColor = vec3(.010,.022,.045);
+        vec3 color = shadowColor + shade*dawn;
         float alpha = v.a * (1.-smoothstep(.64,.94,local.y));
         vec2 q = (local - vec2(.53,.81)) * vec2(2.15,9.);
-        float shadow = .56 * exp(-dot(q,q)*1.3);
+        float shadow = .56 * dawn * exp(-dot(q,q)*1.3);
         float combined = alpha + shadow*(1.-alpha);
-        color = mix(vec3(.005,.027,.073), color, alpha/max(.001,combined));
-        fragment = vec4(color,combined * smoothstep(4.,25.,lighting.w));
+        color = mix(shadowColor, color, alpha/max(.001,combined));
+        fragment = vec4(color, combined * mix(.28,1.,dawn) * smoothstep(4.,25.,lighting.z));
       }`);
     link(banks);
 
@@ -415,9 +412,11 @@
     ]);
     const wind = gl.getUniformLocation(banks, "turn");
     const skyCrop = gl.getUniformLocation(banks, "crop");
+    const bankSun = gl.getUniformLocation(banks, "sunPosition");
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const crop = gl.getUniformLocation(program, "crop");
     const clock = gl.getUniformLocation(program, "seconds");
+    const surfaceSun = gl.getUniformLocation(program, "sunPosition");
     gl.useProgram(program);
     gl.uniform1f(gl.getUniformLocation(program, "cloudOffset"), startLongitude / 360);
     let resize = true;
@@ -442,9 +441,13 @@
         gl.useProgram(program);
         resize = false;
       }
+      const sunX = -630 + 3.5*Math.sin(.31*seconds) + .75*Math.sin(.88*seconds);
+      const sunY = Math.sqrt(radius*radius - sunX*sunX);
+      gl.uniform2f(surfaceSun, sunX, sunY);
       gl.uniform1f(clock, seconds);
       gl.drawArrays(gl.TRIANGLES,0,3);
       gl.useProgram(banks);
+      gl.uniform2f(bankSun, sunX, sunY);
       gl.uniform1f(wind, startLongitude + seconds * 360 * cloudDrift / revolutionSeconds);
       gl.enable(gl.BLEND);
       gl.bindVertexArray(instances);
