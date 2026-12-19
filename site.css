@@ -30,13 +30,11 @@
   --nav-height: calc(44px + 2 * var(--nav-pad));
 }
 * { box-sizing: border-box }
-html { scroll-behavior: smooth; scroll-snap-type: y proximity }
+html { scroll-behavior: smooth }
 .hero, main > section {
   min-height: 100vh;
   min-height: 100dvh;
-  scroll-snap-align: start;
 }
-footer { scroll-snap-align: end }
 body {
   background: var(--night);
   color: var(--paper);
@@ -396,7 +394,7 @@ footer .icon { transform: rotate(180deg) }
   #about .links { margin-top: 0 }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; scroll-snap-type: none }
+  html { scroll-behavior: auto }
 
   *, nav::before { transition: none !important }
 }
